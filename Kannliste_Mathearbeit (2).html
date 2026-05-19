@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, shrink-to-fit=no">
+<title>Kann-Liste – Mathearbeit 27.05.</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --primaer: #30475E;
+    --akzent: #F2A365;
+    --hell: #E8EDF1;
+    --gruen: #2E7D32;
+    --gruenHell: #E8F5E9;
+    --rot: #C0392B;
+    --rotHell: #FDEEEC;
+    --gelb: #F9A825;
+    --gelbHell: #FFFDE7;
+    --bg: #F7F4F0;
+    --text: #1a1a2e;
+    --card: #ffffff;
+    --shadow: 0 2px 16px rgba(48,71,94,0.10);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html {
+    width: 100%;
+    overflow-x: hidden;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 0 0 60px;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--primaer);
+    padding: 28px 20px 24px;
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    background: rgba(242,163,101,0.15);
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: 40px;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+  }
+  .header-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--akzent);
+    margin-bottom: 8px;
+  }
+  .header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(22px, 5vw, 32px);
+    color: #fff;
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+  .header-sub {
+    font-size: 14px;
+    color: rgba(255,255,255,0.6);
+    font-weight: 300;
+  }
+  .date-badge {
+    display: inline-block;
+    margin-top: 16px;
+    background: var(--akzent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 20px;
+  }
+
+  /* FORTSCHRITTSANZEIGE */
+  .progress-wrap {
+    background: var(--primaer);
+    padding: 0 20px 24px;
+    width: 100%;
+  }
+  .progress-bar-bg {
+    background: rgba(255,255,255,0.15);
+    border-radius: 999px;
+    height: 8px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--akzent);
+    border-radius: 999px;
+    transition: width 0.5s cubic-bezier(.4,0,.2,1);
+    width: 0%;
+  }
+  .progress-text {
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+    display: flex;
+    justify-content: space-between;
+  }
+  .progress-text span { font-weight: 600; color: var(--akzent); }
+
+  /* CONTAINER */
+  .container {
+    width: 100%;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 0 16px;
+    box-sizing: border-box;
+  }
+
+  /* HINWEIS */
+  .hinweis {
+    background: var(--gelbHell);
+    border-left: 4px solid var(--gelb);
+    padding: 14px 18px;
+    margin: 24px 0;
+    border-radius: 0 8px 8px 0;
+    font-size: 14px;
+    color: #5a4000;
+  }
+  .hinweis strong { color: var(--gelb); }
+
+  /* THEMENBLOCK */
+  .thema {
+    margin-bottom: 28px;
+  }
+  .thema-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    border-radius: 10px 10px 0 0;
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    transition: filter 0.2s;
+  }
+  .thema-header:hover { filter: brightness(0.96); }
+  .thema-icon {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .thema-titel {
+    flex: 1;
+    font-family: 'DM Serif Display', serif;
+    font-size: 17px;
+  }
+  .thema-zaehler {
+    font-size: 13px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.4);
+  }
+  .thema-chevron {
+    font-size: 14px;
+    transition: transform 0.3s;
+    opacity: 0.7;
+  }
+  .thema.offen .thema-chevron { transform: rotate(180deg); }
+
+  /* THEMA-FARBEN */
+  .thema-blau .thema-header { background: var(--hell); color: var(--primaer); }
+  .thema-blau .thema-icon { background: var(--primaer); color: #fff; }
+  .thema-gruen .thema-header { background: var(--gruenHell); color: var(--gruen); }
+  .thema-gruen .thema-icon { background: var(--gruen); color: #fff; }
+  .thema-orange .thema-header { background: #FFF3E0; color: #E65100; }
+  .thema-orange .thema-icon { background: var(--akzent); color: #fff; }
+  .thema-lila .thema-header { background: #F3E5F5; color: #6A1B9A; }
+  .thema-lila .thema-icon { background: #8E24AA; color: #fff; }
+
+  /* ITEM-LISTE */
+  .item-liste {
+    border: 1px solid rgba(48,71,94,0.12);
+    border-top: none;
+    border-radius: 0 0 10px 10px;
+    overflow: hidden;
+    display: none;
+  }
+  .thema.offen .item-liste { display: block; }
+
+  .kann-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 14px 18px;
+    border-bottom: 1px solid rgba(48,71,94,0.07);
+    background: var(--card);
+    cursor: pointer;
+    transition: background 0.15s;
+    user-select: none;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+  }
+  .kann-item:last-child { border-bottom: none; }
+  .kann-item:hover { background: #fafaf8; }
+  .kann-item { -webkit-tap-highlight-color: transparent; }
+  .thema-header { -webkit-tap-highlight-color: transparent; }
+  .kann-item.erledigt { background: var(--gruenHell); }
+  .kann-item.unsicher { background: #FFF8E1; }
+
+  .check-box {
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    border: 2px solid var(--hellgrau, #CECECE);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+    transition: all 0.2s;
+    font-size: 13px;
+  }
+  .kann-item.erledigt .check-box {
+    background: var(--gruen);
+    border-color: var(--gruen);
+    color: #fff;
+  }
+  .kann-item.unsicher .check-box {
+    background: var(--gelb);
+    border-color: var(--gelb);
+    color: #fff;
+  }
+
+  .item-inhalt { flex: 1; }
+  .item-text {
+    font-size: 14.5px;
+    line-height: 1.5;
+    color: var(--text);
+  }
+  .kann-item.erledigt .item-text { color: var(--gruen); }
+  .kann-item.unsicher .item-text { color: #5a4000; }
+
+  .item-beispiel {
+    font-size: 12.5px;
+    color: #888;
+    margin-top: 4px;
+    font-style: italic;
+  }
+  .kann-item.erledigt .item-beispiel { color: #66BB6A; }
+
+  .item-status-btn {
+    display: flex;
+    gap: 4px;
+    margin-top: 1px;
+  }
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #ddd;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  /* LEGENDE */
+  .legende {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 16px 0 0;
+    font-size: 13px;
+  }
+  .legende-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    color: #666;
+  }
+  .legende-dot {
+    width: 14px; height: 14px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  /* BUTTONS */
+  .aktionen {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 20px 0 0;
+    width: 100%;
+  }
+  .btn {
+    padding: 9px 18px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+  }
+  .btn-primaer { background: var(--primaer); color: #fff; }
+  .btn-primaer:hover { background: #253a4e; }
+  .btn-akzent { background: var(--akzent); color: #fff; }
+  .btn-akzent:hover { background: #e08c4a; }
+  .btn-ghost { background: transparent; color: var(--primaer); border: 1.5px solid var(--primaer); }
+  .btn-ghost:hover { background: var(--hell); }
+
+  /* MOTIVATIONS-BANNER */
+  .motivation {
+    margin: 24px 0;
+    padding: 18px 20px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--primaer) 0%, #1a3a52 100%);
+    color: #fff;
+    font-size: 14px;
+    line-height: 1.6;
+    display: none;
+  }
+  .motivation.sichtbar { display: block; }
+  .motivation strong { color: var(--akzent); }
+
+  @media (max-width: 600px) {
+    .header { padding: 20px 14px 18px; }
+    .progress-wrap { padding: 0 14px 18px; }
+    .container { padding: 0 10px; }
+    .kann-item { padding: 11px 12px; gap: 10px; }
+    .thema-header { padding: 12px 14px; }
+    .item-text { font-size: 13.5px; }
+    .item-beispiel { font-size: 12px; }
+    .thema-titel { font-size: 15px; }
+    .header h1 { font-size: 22px; }
+    .btn { padding: 8px 14px; font-size: 12px; }
+    .legende { gap: 10px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-label">LK Mathematik · Jgst. 11</div>
+  <h1>Kann-Liste<br>Mathearbeit</h1>
+  <div class="header-sub">Richard-von-Weizsäcker-Berufskolleg Paderborn</div>
+  <div class="date-badge">📅 Mathearbeit: 27. Mai 2025</div>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-bar-bg">
+    <div class="progress-bar-fill" id="progressFill"></div>
+  </div>
+  <div class="progress-text">
+    <span id="progressLabel">0 von 30 Kompetenzen sicher</span>
+    <span id="progressProzent">0 %</span>
+  </div>
+</div>
+
+<div class="container">
+
+  <div class="hinweis">
+    <strong>So nutzt du diese Liste:</strong> Klicke einmal = ✓ sicher (grün). Klicke nochmal = ? unsicher (gelb). Klicke nochmal = zurücksetzen. Arbeite die gelben Punkte vor der Arbeit nochmal durch!
+  </div>
+
+  <div class="legende">
+    <div class="legende-item"><div class="legende-dot" style="background:var(--gruen)"></div>Sicher – kann ich</div>
+    <div class="legende-item"><div class="legende-dot" style="background:var(--gelb)"></div>Unsicher – nochmal üben</div>
+    <div class="legende-item"><div class="legende-dot" style="background:#ddd; border:1.5px solid #ccc"></div>Noch nicht bewertet</div>
+  </div>
+
+  <div class="aktionen">
+    <button class="btn btn-primaer" onclick="alleAufklappen()">Alle aufklappen</button>
+    <button class="btn btn-ghost" onclick="alleZuklappen()">Alle zuklappen</button>
+    <button class="btn btn-ghost" onclick="resetAlles()">Zurücksetzen</button>
+  </div>
+
+  <div id="motivation" class="motivation"></div>
+
+  <!-- ── THEMA 1: GEBROCHENRATIONALE FUNKTIONEN ─────────────────────────── -->
+  <div class="thema thema-blau offen" id="t1">
+    <div class="thema-header" onclick="toggleThema('t1')">
+      <div class="thema-icon">÷</div>
+      <div class="thema-titel">Gebrochenrationale Funktionen</div>
+      <div class="thema-zaehler" id="z-t1">0/8</div>
+      <div class="thema-chevron">▼</div>
+    </div>
+    <div class="item-liste">
+
+      <div class="kann-item" onclick="toggleItem(this)">
+        <div class="check-box"></div>
+        <div class="item-inhalt">
+          <div class="item-text">Ich kann den Definitionsbereich bestimmen (Nenner ≠ 0)</div>
+          <div class="item-beispiel">z.B. f(x) = (x+2)/(x²–4)  →  D = ℝ \ {–2; 2}</div>
+        </div>
+      </div>
+
+      <div class="kann-item" onclick="toggleItem(this)">
+        <div class="check-box"></div>
+        <div class="item-inhalt">
+          <div class="item-text">Ich kann Zähler und Nenner faktorisieren</div>
+          <div class="item-beispiel">z.B. x²–x–6 = (x–3)(x+2)</div>
+        </div>
+      </div>
+
+      <div class="kann-item" onclick="toggleItem(this)">
+        <div class="check-box"></div>
+        <div class="item-inhalt">
+          <div class="item-text">Ich kann hebbare Lücken (Definitionslücken) von Polstellen unterscheiden</div>
+          <div class="item-beispiel">Lücke: Zähler und Nenner haben gemeinsame Nullstelle</div>
+        </div>
+      </div>
+
+      <div class="kann-item" onclick="toggleItem(this)">
+        <div class="check-box"></div>
+        <div class="item-inhalt">
+          <div class="item-text">Ich kann senkrechte Asymptoten bestimmen</div>
+          <div class="item-beispiel">x = a wenn Nenner = 0 und Zähler ≠ 0</div>
+        </div>
+      </div>
+
+      <div class="kann-item" onclick="toggleItem(this)">
+        <div class="check-box"></div>
+        <div class="item-inhalt">
+          <div class="item-text">Ich kann waagerechte Asymptoten bestimmen</div>
+          <div class="item-beispiel">Grad Z = Grad N: y = Leitkoeff. Z / Leitkoeff. N</div>
+        </div>
+      </div>
+
+      <div class="kann-item" onclick="toggleItem(this)">
+        <div class="check-box"></div>
+        <div class="item-inhalt">
+          <div class="item-text">Ich erkenne wenn eine schräge Asymptote vorliegt (Grad Z = Grad N + 1)</div>
+          <div class="item-beispiel">z.B. K(x) = (2x²+50)/x = 2x + 50/x  →  y = 2x</div>
+        </div>
+      </div>
+
+      <div class="kann-item" onclick="toggleItem(this)">
+        <div class="check-box"></div>
+        <div class="item-inhalt">
+          <div class="item-text">Ich kann Nullstellen bestimmen (Zähler = 0, kein Kürzen vergessen)</div>
+          <div class="item-beispiel">Nullstelle nur wenn Punkt nicht zugleich Lücke ist!</div>
+        </div>
+      </div>
+
+      <div class="kann-item" onclick="toggleItem(this)">
+        <div class="check-box"></div>
+        <div class="item-inhalt">
+          <div class="item-text">Ich kann das Grenzverhalten interpretieren (x → 0⁺, x → +∞)</div>
+          <div class="item-beispiel">z.B. Stückkosten: für x → 0⁺ steigen die Kosten unbegrenzt</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── THEMA 2: EXPONENTIALFUNKTIONEN ─────────────────────────────────── -->
+  <div class="thema thema-gruen offen" id="t2">
+    <div class="thema-header" onclick="toggleThema('t2')">
+      <div class="thema-icon">eˣ</div>
+      <div class="thema-titel">Exponentialfunktionen</div>
+      <div class="thema-zaehler" id="z-t2">0/7</div>
+      <div class="thema-chevron">▼</div>
+    </div>
+    <div class="item-liste">
+
+      <div class="kann-item" onclick="toggleItem(this)">
+        <div class="check-box"></div>
+        <div class="item-inhalt">
+          <div class="item-text">Ich kenne die Form f(x) = a · bˣ und die Bedeutung von a und b</div>
+          <div class="item-beispiel">a = Anfangswert, b > 1: Wachstum, 0 < b < 1: Zerfall</div>
+        </div>
+      </div>
+
+      <div class="kann-item" onclick="toggleItem(this)">
+        <div class="check-box"></div>
+        <div class="item-inhalt">
+          <div class="item-text">Ich kenne die Eulersche Zahl e und die Funktion f(x) = eˣ</div>
+          <div class="item-beispiel">e ≈ 2,718 | e⁰ = 1 | f(0) = 1 | Asymptote y = 0</div>
+        </div>
+      </div>
+
+      <div class="kann-item" onclick="toggleItem(this)">
+        <div class="check-box"></div>
+        <div class="item-inhalt">
+          <div class="item-text">Ich kann Transformationen von eˣ beschreiben (Streckung, Spiegelung, Verschiebung)</div>
+          <div class="item-beispiel">2·eˣ: gestreckt | e⁻ˣ: gespiegelt | eˣ+3: Asymptote y=3</div>
+        </div>
+      </div>
+
+      <div class="kann-item" onclick="toggleItem(this)">
+        <div class="check-box"></div>
+        <div class="item-inhalt">
+          <div class="item-text">Ich kann Exponentialgleichungen in 3 Schritten lösen</div>
+          <div class="item-beispiel">① isolieren  ② ln anwenden  ③ auflösen</div>
+        </div>
+      </div>
+
+      <div class="kann-item" onclick="toggleItem(this)">
+        <div class="check-box"></div>
+        <div class="item-inhalt">
+          <div class="item-text">Ich kann Halbwertszeit und Verdopplungszeit berechnen</div>
+          <div class="item-beispiel">T½ = –ln(2)/k  |  T₂ = ln(2)/k  |  ln(2) ≈ 0,693</div>
+        </div>
+      </div>
+
+      <div class="kann-item" onclick="toggleItem(this)">
+        <div class="check-box"></div>
+        <div class="item-inhalt">
+          <div class="item-text">Ich kann ein Modell f(t) = a · e^(kt) aus zwei Messpunkten aufstellen</div>
+          <div class="item-beispiel">① a aus f(0)  ② k aus zweitem Punkt + ln  ③ Probe</div>
+        </div>
+      </div>
+
+      <div class="kann-item" onclick="toggleItem(this)">
+        <div class="check-box"></div>
+        <div class="item-inhalt">
+          <div class="item-text">Ich kann die Quotientenmethode anwenden (wenn t = 0 nicht gegeben)</div>
+          <div class="item-beispiel">f(t₂)/f(t₁) = e^(k·(t₂–t₁))  →  a kürzt sich heraus</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── THEMA 3: LOGARITHMUS ───────────────────────────────────────────── -->
+  <div class="thema thema-orange offen" id="t3">
+    <div class="thema-header" onclick="toggleThema('t3')">
+      <div class="thema-icon">ln</div>
+      <div class="thema-titel">Logarithmus</div>
+      <div class="thema-zaehler" id="z-t3">0/7</div>
+      <div class="thema-chevron">▼</div>
+    </div>
+    <div class="item-liste">
+
+      <div class="kann-item" onclick="toggleItem(this)">
+        <div class="check-box"></div>
+        <div class="item-inhalt">
+          <div class="item-text">Ich verstehe den Logarithmus als Umkehrfunktion der Exponentialfunktion</div>
+          <div class="item-beispiel">eˣ = c  ⟺  x = ln(c)</div>
+        </div>
+      </div>
+
+      <div class="kann-item" onclick="toggleItem(this)">
+        <div class="check-box"></div>
+        <div class="item-inhalt">
+          <div class="item-text">Ich beherrsche die wichtigen ln-Werte ohne TR</div>
+          <div class="item-beispiel">ln(1)=0 | ln(e)=1 | ln(e²)=2 | ln(eⁿ)=n | ln(e⁻¹)=–1</div>
+        </div>
+      </div>
+
+      <div class="kann-item" onclick="toggleItem(this)">
+        <div class="check-box"></div>
+        <div class="item-inhalt">
+          <div class="item-text">Ich kann die Produktregel anwenden: ln(a · b) = ln(a) + ln(b)</div>
+          <div class="item-beispiel">ln(e² · e³) = 2 + 3 = 5</div>
+        </div>
+      </div>
+
+      <div class="kann-item" onclick="toggleItem(this)">
+        <div class="check-box"></div>
+        <div class="item-inhalt">
+          <div class="item-text">Ich kann die Quotientenregel anwenden: ln(a/b) = ln(a) – ln(b)</div>
+          <div class="item-beispiel">ln(e⁵/e²) = 5 – 2 = 3</div>
+        </div>
+      </div>
+
+      <div class="kann-item" onclick="toggleItem(this)">
+        <div class="check-box"></div>
+        <div class="item-inhalt">
+          <div class="item-text">Ich kann die Potenzregel anwenden: ln(aⁿ) = n · ln(a)</div>
+          <div class="item-beispiel">ln((e³)⁴) = 4 · ln(e³) = 4 · 3 = 12</div>
+        </div>
+      </div>
+
+      <div class="kann-item" onclick="toggleItem(this)">
+        <div class="check-box"></div>
+        <div class="item-inhalt">
+          <div class="item-text">Ich kenne die Eigenschaften des Graphen von f(x) = ln(x)</div>
+          <div class="item-beispiel">D=(0;+∞) | Nullstelle x=1 | Asymptote x=0 | Spiegelbild von eˣ</div>
+        </div>
+      </div>
+
+      <div class="kann-item" onclick="toggleItem(this)">
+        <div class="check-box"></div>
+        <div class="item-inhalt">
+          <div class="item-text">Ich weiß: e^(ln(x)) = x und ln(eˣ) = x (Umkehreigenschaft)</div>
+          <div class="item-beispiel">z.B. e^(ln(5)) = 5  – gilt für alle x > 0</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── THEMA 4: SCHARFUNKTIONEN ───────────────────────────────────────── -->
+  <div class="thema thema-lila offen" id="t4">
+    <div class="thema-header" onclick="toggleThema('t4')">
+      <div class="thema-icon">fₖ</div>
+      <div class="thema-titel">Scharfunktionen & Parameterbestimmung</div>
+      <div class="thema-zaehler" id="z-t4">0/8</div>
+      <div class="thema-chevron">▼</div>
+    </div>
+    <div class="item-liste">
+
+      <div class="kann-item" onclick="toggleItem(this)">
+        <div class="check-box"></div>
+        <div class="item-inhalt">
+          <div class="item-text">Ich weiß was eine Scharfunktion ist und kann den Parameter benennen</div>
+          <div class="item-beispiel">fₖ(x) = e^(kx) – für jeden k-Wert ein anderer Graph</div>
+        </div>
+      </div>
+
+      <div class="kann-item" onclick="toggleItem(this)">
+        <div class="check-box"></div>
+        <div class="item-inhalt">
+          <div class="item-text">Ich kann einen Parameter aus einer Punktbedingung bestimmen</div>
+          <div class="item-beispiel">fₐ(x) = a·e²ˣ mit f(1)=6  →  a·e²=6  →  a=6/e²</div>
+        </div>
+      </div>
+
+      <div class="kann-item" onclick="toggleItem(this)">
+        <div class="check-box"></div>
+        <div class="item-inhalt">
+          <div class="item-text">Ich kann einen Parameter im Exponenten bestimmen (Koeffizientenvergleich)</div>
+          <div class="item-beispiel">fₖ(x) = 3·e^(kx) mit f(2)=3e  →  e^(2k)=e¹  →  k=0,5</div>
+        </div>
+      </div>
+
+      <div class="kann-item" onclick="toggleItem(this)">
+        <div class="check-box"></div>
+        <div class="item-inhalt">
+          <div class="item-text">Ich erkenne den Einfluss eines additiven Parameters auf die Asymptote</div>
+          <div class="item-beispiel">f(x) = eˣ + a  →  Asymptote y = a (nicht y = 0!)</div>
+        </div>
+      </div>
+
+      <div class="kann-item" onclick="toggleItem(this)">
+        <div class="check-box"></div>
+        <div class="item-inhalt">
+          <div class="item-text">Ich kann "Zeige dass..." korrekt bearbeiten (Einsetzen, nicht neu berechnen)</div>
+          <div class="item-beispiel">Beide Bedingungen einsetzen und Gleichheit nachweisen</div>
+        </div>
+      </div>
+
+      <div class="kann-item" onclick="toggleItem(this)">
+        <div class="check-box"></div>
+        <div class="item-inhalt">
+          <div class="item-text">Ich kann die Zeitkonstante τ aus U(t) = U₀ · e^(–t/τ) ablesen</div>
+          <div class="item-beispiel">U(t) = 10 · e^(–t/5)  →  τ = 5 s (direkt ablesen)</div>
+        </div>
+      </div>
+
+      <div class="kann-item" onclick="toggleItem(this)">
+        <div class="check-box"></div>
+        <div class="item-inhalt">
+          <div class="item-text">Ich kann gemeinsame Punkte aller Graphen einer Schar bestimmen</div>
+          <div class="item-beispiel">fₐ(x) = a·e²ˣ – a: bei x=0 gilt fₐ(0) = a – a = 0 für alle a</div>
+        </div>
+      </div>
+
+      <div class="kann-item" onclick="toggleItem(this)">
+        <div class="check-box"></div>
+        <div class="item-inhalt">
+          <div class="item-text">Ich kann den Rechenweg vollständig und nachvollziehbar aufschreiben</div>
+          <div class="item-beispiel">Loesung ohne Rechenweg = 0 Punkte in der Arbeit!</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ZUSAMMENFASSUNG -->
+  <div style="margin: 32px 0 16px; padding: 20px; background: var(--card); border-radius: 12px; border: 1px solid rgba(48,71,94,0.12);">
+    <div style="font-family: 'DM Serif Display', serif; font-size: 18px; color: var(--primaer); margin-bottom: 12px;">Mein Lernplan</div>
+    <div style="font-size: 13px; color: #666; line-height: 1.7;">
+      Markiere alle Punkte ehrlich. <strong style="color: var(--rot)">Rote/gelbe Punkte</strong> = Lücken die du vor dem 27.05. schließen solltest.<br>
+      Nutze die <strong>Musterlösungen aus dem Unterricht</strong> und die <strong>Probearbeit</strong> zum Wiederholen.<br>
+      Ziel: <strong style="color: var(--gruen)">Alle Punkte grün</strong> bis zum 26.05. abends.
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Status: 0 = offen, 1 = erledigt, 2 = unsicher
+  const SYMBOLE = ['', '✓', '?'];
+  const KLASSEN = ['', 'erledigt', 'unsicher'];
+
+  // iOS Safari Fix: touchend als Fallback
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.kann-item').forEach(function(el) {
+      el.addEventListener('touchend', function(e) {
+        e.preventDefault();
+        toggleItem(this);
+      }, { passive: false });
+    });
+    document.querySelectorAll('.thema-header').forEach(function(el) {
+      var id = el.closest('.thema').id;
+      el.addEventListener('touchend', function(e) {
+        e.preventDefault();
+        toggleThema(id);
+      }, { passive: false });
+    });
+  });
+
+  function toggleItem(el) {
+    const aktuell = parseInt(el.dataset.status || '0');
+    const neu = (aktuell + 1) % 3;
+    el.dataset.status = neu;
+    el.className = 'kann-item' + (neu > 0 ? ' ' + KLASSEN[neu] : '');
+    const box = el.querySelector('.check-box');
+    box.textContent = SYMBOLE[neu];
+    updateProgress();
+    saveState();
+  }
+
+  function updateProgress() {
+    const alle = document.querySelectorAll('.kann-item');
+    const erledigt = document.querySelectorAll('.kann-item.erledigt').length;
+    const gesamt = alle.length;
+    const prozent = Math.round((erledigt / gesamt) * 100);
+
+    document.getElementById('progressFill').style.width = prozent + '%';
+    document.getElementById('progressLabel').textContent = erledigt + ' von ' + gesamt + ' Kompetenzen sicher';
+    document.getElementById('progressProzent').textContent = prozent + ' %';
+
+    // Themen-Zähler aktualisieren
+    ['t1','t2','t3','t4'].forEach(id => {
+      const thema = document.getElementById(id);
+      const items = thema.querySelectorAll('.kann-item');
+      const ok = thema.querySelectorAll('.kann-item.erledigt').length;
+      document.getElementById('z-' + id).textContent = ok + '/' + items.length;
+    });
+
+    // Motivations-Banner
+    const m = document.getElementById('motivation');
+    if (prozent === 100) {
+      m.innerHTML = '🎉 <strong>Perfekt!</strong> Du hast alle Kompetenzen als sicher markiert. Du bist gut vorbereitet für den 27.05.!';
+      m.classList.add('sichtbar');
+    } else if (prozent >= 75) {
+      m.innerHTML = '💪 <strong>Sehr gut!</strong> Du kennst schon ' + prozent + '% aller Inhalte. Konzentriere dich jetzt auf die gelben Punkte.';
+      m.classList.add('sichtbar');
+    } else if (prozent >= 50) {
+      m.innerHTML = '📚 <strong>Guter Fortschritt!</strong> Die Hälfte ist schon sicher. Weiter so – du schaffst das!';
+      m.classList.add('sichtbar');
+    } else {
+      m.classList.remove('sichtbar');
+    }
+  }
+
+  function toggleThema(id) {
+    const el = document.getElementById(id);
+    el.classList.toggle('offen');
+  }
+
+  function alleAufklappen() {
+    document.querySelectorAll('.thema').forEach(t => t.classList.add('offen'));
+  }
+
+  function alleZuklappen() {
+    document.querySelectorAll('.thema').forEach(t => t.classList.remove('offen'));
+  }
+
+  function resetAlles() {
+    if (!confirm('Wirklich alle Markierungen zurücksetzen?')) return;
+    document.querySelectorAll('.kann-item').forEach(el => {
+      el.dataset.status = '0';
+      el.className = 'kann-item';
+      el.querySelector('.check-box').textContent = '';
+    });
+    updateProgress();
+    saveState();
+  }
+
+  // LocalStorage Persistenz
+  function saveState() {
+    const items = document.querySelectorAll('.kann-item');
+    const state = Array.from(items).map(el => el.dataset.status || '0');
+    try { localStorage.setItem('kannliste_v1', JSON.stringify(state)); } catch(e) {}
+  }
+
+  function loadState() {
+    try {
+      const saved = JSON.parse(localStorage.getItem('kannliste_v1') || '[]');
+      const items = document.querySelectorAll('.kann-item');
+      items.forEach((el, i) => {
+        const status = parseInt(saved[i] || '0');
+        if (status > 0) {
+          el.dataset.status = status;
+          el.className = 'kann-item ' + KLASSEN[status];
+          el.querySelector('.check-box').textContent = SYMBOLE[status];
+        }
+      });
+    } catch(e) {}
+    updateProgress();
+  }
+
+  loadState();
+</script>
+</body>
+</html>
